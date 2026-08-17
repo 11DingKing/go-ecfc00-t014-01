@@ -103,9 +103,13 @@ func (t *Task) Transition(to TaskStatus, now time.Time) error {
 }
 
 // AppendTrack records a track point and refreshes the worst deviation.
+// Deviation is the high-water mark over the whole patrol: an excursion off the
+// prescribed line must keep counting even after the group returns to it.
 func (t *Task) AppendTrack(p TrackPoint) {
 	t.Track = append(t.Track, p)
-	t.Deviation = NearestDistanceToRoute(p, t.Route)
+	if d := NearestDistanceToRoute(p, t.Route); d > t.Deviation {
+		t.Deviation = d
+	}
 }
 
 // EvaluateMissed marks an in-progress task as missed once deviation exceeds the threshold.
